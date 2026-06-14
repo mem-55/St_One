@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام إدارة وطباعة البوليصات الاحترافي</title>
+    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .main-container {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            width: 100%;
+            max-width: 1250px;
+        }
+        
+        .control-panel {
+            background: white;
+            width: 380px;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            text-align: right;
+            height: fit-content;
+        }
+        
+        .control-panel h3 {
+            margin-top: 0;
+            color: #333;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 8px;
+        }
+        
+        .form-group {
+            margin-bottom: 12px;
+        }
+        
+        .form-group label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 5px;
+            font-size: 13px;
+            color: #555;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-family: inherit;
+        }
+        
+        .stats-container {
+            display: flex;
+            gap: 15px;
+            width: 100%;
+            max-width: 1250px;
+            margin-bottom: 5px;
+        }
+        
+        .stat-box {
+            flex: 1;
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            border-top: 4px solid #007bff;
+        }
+        
+        .stat-box.money {
+            border-top-color: #28a745;
+        }
+        
+        .stat-box h4 {
+            margin: 0 0 5px 0;
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .stat-box p {
+            margin: 0;
+            font-size: 22px;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .row-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .btn {
+            border: none;
+            padding: 12px;
+            font-size: 15px;
+            cursor: pointer;
+            border-radius: 5px;
+            font-weight: bold;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            width: 100%;
+        }
+        
+        .print-btn {
+            background: #28a745;
+            color: white;
+        }
+        
+        .print-btn:hover {
+            background: #218838;
+        }
+        
+        .clear-btn {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .clear-btn:hover {
+            background: #c82333;
+        }
+        
+        .save-btn {
+            background: #007bff;
+            color: white;
+        }
+        
+        .save-btn:hover {
+            background: #0056b3;
+        }
+        
+        .bulk-btn {
+            background: #fd7e14;
+            color: white;
+        }
+        
+        .bulk-btn:hover {
+            background: #e0630c;
+        }
+        
+        .export-btn {
+            background: #6c757d;
+            color: white;
+            padding: 8px 15px;
+            font-size: 14px;
+            border-radius: 4px;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .gen-btn {
+            background: #17a2b8;
+            color: white;
+            padding: 6px;
+            font-size: 12px;
+            margin-top: 5px;
+            display: inline-block;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+        /* قالب البوليصة بمقاس 4*6 إنش على الشاشة */
+        
+        .waybill-container {
+            background: white;
+            width: 101.6mm;
+            height: 152.4mm;
+            min-height: 152.4mm;
+            max-height: 152.4mm;
+            border: 2px solid #000;
+            padding: 15px;
+            box-sizing: border-box;
+            text-align: right;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        #print-bulk-area {
+            display: none;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #000;
+            padding-bottom: 8px;
+            height: 50px;
+        }
+        
+        .logo-area {
+            max-width: 120px;
+            font-size: 18px;
+            font-weight: bold;
+            word-break: break-all;
+        }
+        
+        .logo-area img {
+            max-width: 100%;
+            max-height: 45px;
+            object-fit: contain;
+        }
+        
+        .barcode-section {
+            text-align: center;
+            padding: 10px 0;
+            border-bottom: 2px dashed #000;
+            position: relative;
+        }
+        
+        #barcode {
+            max-width: 80%;
+            height: 50px;
+        }
+        
+        .qr-wrapper {
+            position: absolute;
+            left: 5px;
+            top: 6px;
+        }
+        
+        .qr-img-element {
+            width: 55px;
+            height: 55px;
+        }
+        
+        .info-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            flex-grow: 1;
+        }
+        
+        .info-table td {
+            border: 1px solid #000;
+            padding: 8px;
+            font-size: 13px;
+            vertical-align: top;
+            line-height: 1.4;
+        }
+        
+        .title-block {
+            font-weight: bold;
+            background: #eee;
+            width: 30%;
+        }
+        
+        .archive-panel {
+            background: white;
+            width: 100%;
+            max-width: 1250px;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            text-align: right;
+            box-sizing: border-box;
+        }
+        
+        .archive-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #ddd;
+            padding-bottom: 10px;
+        }
+        
+        .archive-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        
+        .archive-table th,
+        .archive-table td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: right;
+            font-size: 14px;
+        }
+        
+        .archive-table th {
+            background-color: #007bff;
+            color: white;
+        }
+        
+        .archive-table tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        
+        .delete-btn {
+            color: #dc3545;
+            cursor: pointer;
+            font-weight: bold;
+            background: none;
+            border: none;
+        }
+        /* تنسيقات متحكمات الطباعة الصارمة والمنظمة */
+        
+        @media print {
+            /* إخفاء واجهة النظام بالكامل ما عدا منطقة الطباعة */
+            .stats-container,
+            .main-container,
+            .archive-panel {
+                display: none !important;
+            }
+            /* تفعيل منطقة الطباعة */
+            #print-bulk-area {
+                display: block !important;
+                position: absolute !important;
+                left: 0 !important;
+                top: 0 !important;
+                width: 101.6mm !important;
+            }
+            /* الحفاظ على نفس تصميم ومظهر الشاشة بدقة */
+            .waybill-container.print-page {
+                display: flex !important;
+                flex-direction: column !important;
+                width: 101.6mm !important;
+                height: 152.4mm !important;
+                border: 2px solid #000 !important;
+                /* الإطار الأسود القياسي للبوليصة */
+                padding: 15px !important;
+                box-sizing: border-box !important;
+                background: white !important;
+                page-break-after: always !important;
+                page-break-inside: avoid !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            @page {
+                size: 101.6mm 152.4mm;
+                margin: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="stats-container">
+        <div class="stat-box">
+            <h4>📦 إجمالي الشحنات</h4>
+            <p id="stat-count">0</p>
+        </div>
+        <div class="stat-box money">
+            <h4>💰 إجمالي مبالغ COD المطلوبة</h4>
+            <p id="stat-money">0 ريال</p>
+        </div>
+    </div>
+
+    <div class="main-container">
+        <div class="control-panel">
+            <h3>📝 بيانات الشحنة الحالية</h3>
+            <div class="form-group">
+                <label for="input-logo">شعار المتجر (اختياري):</label>
+                <input type="file" id="input-logo" accept="image/*" onchange="loadLogo(event)" placeholder="اختر صورة الشعار" title="تحميل شعار المتجر">
+            </div>
+
+            <div class="form-group">
+                <label for="input-track">رقم التتبع (الباركود):</label>
+                <input type="text" id="input-track" oninput="updateWaybill()" placeholder="أدخل رقم التتبع أو الباركود" title="رقم التتبع الخاص بالشحنة">
+                <div class="gen-btn" onclick="generateRandomTrack()">🔄 توليد رقم عشوائي جديد</div>
+            </div>
+
+            <div class="form-group">
+                <label for="input-name">اسم العميل (المرسل إليه):</label>
+                <input type="text" id="input-name" placeholder="مثال: خالد محمد" oninput="updateWaybill()" title="اسم العميل أو المستلم">
+            </div>
+            <div class="form-group">
+                <label for="input-address">عنوان العميل (المدينة والحي):</label>
+                <input type="text" id="input-address" placeholder="مثال: مكة المكرمة - حي الشوقية" oninput="updateWaybill()" title="عنوان العميل أو المستلم">
+            </div>
+            <div class="form-group">
+                <label for="input-phone">رقم جوال العميل:</label>
+                <input type="tel" id="input-phone" placeholder="مثال: 0512345678" oninput="updateWaybill()" title="رقم جوال العميل أو المستلم">
+            </div>
+            <div class="form-group">
+                <label for="input-cod">مبلغ الدفع عند الاستلام (COD):</label>
+                <input type="number" id="input-cod" placeholder="مثال: 150 (اكتب 0 للمدفوع مسبقاً)" oninput="updateWaybill()" title="مبلغ الدفع عند الاستلام">
+            </div>
+            <div class="btn-group">
+                <button class="btn save-btn" onclick="saveToArchive()">📥 حفظ في الأرشيف</button>
+                <div class="row-buttons">
+                    <button class="btn print-btn" onclick="printSingleCurrent()">🖨️ طباعة الحالية فقط</button>
+                    <button class="btn clear-btn" onclick="clearForm()">🧹 تفريغ الحقول</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="waybill-container">
+            <div class="header">
+                <div class="logo-area" id="waybill-logo">اسم المتجر</div>
+                <div style="text-align: left; font-size: 13px;">
+                    <strong>بوليصة شحن</strong><br>
+                    <span id="waybill-date" style="font-size: 11px; color:#555;"></span>
+                </div>
+            </div>
+            <div class="barcode-section">
+                <img id="barcode" alt="Barcode" title="رمز الباركود للشحنة الحالية">
+                <div class="qr-wrapper">
+                    <img id="qr-img" class="qr-img-element" alt="QR Code" title="رمز الاستجابة السريعة للشحنة الحالية">
+                </div>
+            </div>
+
+            <table class="info-table">
+                <tr>
+                    <td class="title-block">المرسل إليه</td>
+                    <td id="waybill-name">-</td>
+                </tr>
+                <tr>
+                    <td class="title-block">العنوان</td>
+                    <td id="waybill-address">-</td>
+                </tr>
+                <tr>
+                    <td class="title-block">رقم الجوال</td>
+                    <td id="waybill-phone" style="font-weight: bold;">-</td>
+                </tr>
+                <tr>
+                    <td class="title-block">نوع الدفع</td>
+                    <td id="waybill-cod" style="font-weight: bold; color: red;">-</td>
+                </tr>
+            </table>
+        </div>
+    </div>
+
+    <div id="print-bulk-area"></div>
+
+    <div class="archive-panel">
+        <div class="archive-header">
+            <h3>📦 أرشيف الشحنات الصادرة</h3>
+            <div style="display:flex; gap:10px;">
+                <button class="btn bulk-btn" style="padding: 5px 15px; font-size:14px;" onclick="printBulkArchive()">🖨️ طباعة كل الأرشيف دفعة واحدة</button>
+                <button class="export-btn" onclick="exportToCSV()">📊 تصدير البيانات (CSV)</button>
+            </div>
+        </div>
+        <table class="archive-table">
+            <thead>
+                <tr>
+                    <th>رقم التتبع</th>
+                    <th>اسم العميل</th>
+                    <th>العنوان</th>
+                    <th>رقم الجوال</th>
+                    <th>قيمة COD</th>
+                    <th>إجراءات</th>
+                </tr>
+            </thead>
+            <tbody id="archive-body"></tbody>
+        </table>
+    </div>
+
+    <script>
+        let shipmentsArchive = JSON.parse(localStorage.getItem('waybills_archive')) || [];
+        let storeLogoData = localStorage.getItem('store_logo_backup') || '';
+
+        document.getElementById('waybill-date').innerText = new Date().toLocaleDateString('ar-SA');
+
+        window.onload = function() {
+            generateRandomTrack();
+            if (storeLogoData) {
+                document.getElementById('waybill-logo').innerHTML = `<img src="${storeLogoData}" alt="Logo">`;
+            }
+            renderArchive();
+        };
+
+        function generateRandomTrack() {
+            const randomNumber = 'TRK' + Math.floor(10000000 + Math.random() * 90000000);
+            document.getElementById('input-track').value = randomNumber;
+            updateWaybill();
+        }
+
+        function loadLogo(event) {
+            const logoArea = document.getElementById('waybill-logo');
+            const reader = new FileReader();
+            reader.onload = function() {
+                storeLogoData = reader.result;
+                localStorage.setItem('store_logo_backup', storeLogoData);
+                logoArea.innerHTML = `<img src="${storeLogoData}" alt="Logo">`;
+            }
+            if (event.target.files && event.target.files[0]) {
+                reader.readAsDataURL(event.target.files[0]);
+            }
+        }
+
+        function updateWaybill() {
+            const track = document.getElementById('input-track').value || "00000000";
+            const name = document.getElementById('input-name').value || "-";
+            const address = document.getElementById('input-address').value || "-";
+            const phone = document.getElementById('input-phone').value || "-";
+            const cod = document.getElementById('input-cod').value || "0";
+
+            document.getElementById('waybill-name').innerText = name;
+            document.getElementById('waybill-address').innerText = address;
+            document.getElementById('waybill-phone').innerText = phone;
+            document.getElementById('waybill-cod').innerText = Number(cod) === 0 ? "مدفوع مسبقاً" : `دفع عند الاستلام: ${cod} ريال`;
+
+            try {
+                JsBarcode("#barcode", track, {
+                    format: "CODE128",
+                    lineColor: "#000",
+                    width: 2,
+                    height: 45,
+                    displayValue: true
+                });
+
+                QRCode.toDataURL(track, {
+                    width: 55,
+                    margin: 1
+                }, function(err, url) {
+                    if (!err) {
+                        document.getElementById('qr-img').src = url;
+                    }
+                });
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        function clearForm() {
+            document.getElementById('input-name').value = '';
+            document.getElementById('input-address').value = '';
+            document.getElementById('input-phone').value = '';
+            document.getElementById('input-cod').value = '';
+            generateRandomTrack();
+        }
+
+        function saveToArchive() {
+            const track = document.getElementById('input-track').value;
+            const name = document.getElementById('input-name').value;
+            const address = document.getElementById('input-address').value;
+            const phone = document.getElementById('input-phone').value;
+            const cod = document.getElementById('input-cod').value || "0";
+
+            if (!name || name === "-" || !track || !phone) {
+                alert("يرجى ملء البيانات كاملة قبل الحفظ!");
+                return;
+            }
+
+            shipmentsArchive.push({
+                track,
+                name,
+                address,
+                phone,
+                cod: Number(cod)
+            });
+            localStorage.setItem('waybills_archive', JSON.stringify(shipmentsArchive));
+            renderArchive();
+            clearForm();
+        }
+
+        function renderArchive() {
+            const tbody = document.getElementById('archive-body');
+            tbody.innerHTML = '';
+            let totalMoney = 0;
+
+            shipmentsArchive.forEach((shipment, index) => {
+                totalMoney += Number(shipment.cod);
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${shipment.track}</td>
+                    <td>${shipment.name}</td>
+                    <td>${shipment.address}</td>
+                    <td>${shipment.phone}</td>
+                    <td>${shipment.cod === 0 ? "مدفوع" : shipment.cod + " ريال"}</td>
+                    <td><button class="delete-btn" onclick="deleteShipment(${index})">❌ حذف</button></td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            document.getElementById('stat-count').innerText = shipmentsArchive.length;
+            document.getElementById('stat-money').innerText = totalMoney + " ريال";
+        }
+
+        function deleteShipment(index) {
+            if (confirm("هل تريد حذف هذه الشحنة؟")) {
+                shipmentsArchive.splice(index, 1);
+                localStorage.setItem('waybills_archive', JSON.stringify(shipmentsArchive));
+                renderArchive();
+            }
+        }
+
+        function printSingleCurrent() {
+            const bulkArea = document.getElementById('print-bulk-area');
+            bulkArea.innerHTML = '';
+
+            const track = document.getElementById('input-track').value || "00000000";
+            const name = document.getElementById('input-name').value || "-";
+            const address = document.getElementById('input-address').value || "-";
+            const phone = document.getElementById('input-phone').value || "-";
+            const cod = document.getElementById('input-cod').value || "0";
+
+            const currentBarcodeSrc = document.getElementById('barcode').src;
+            const currentQrSrc = document.getElementById('qr-img').src;
+
+            const page = document.createElement('div');
+            page.className = 'waybill-container print-page';
+            page.innerHTML = `
+                <div class="header">
+                    <div class="logo-area">${storeLogoData ? `<img src="${storeLogoData}" alt="شعار المتجر">` : 'اسم المتجر'}</div>
+                    <div style="text-align: left; font-size: 13px;">
+                        <strong>بوليصة شحن</strong><br>
+                        <span style="font-size: 11px;">${new Date().toLocaleDateString('ar-SA')}</span>
+                    </div>
+                </div>
+                <div class="barcode-section">
+                    <img src="${currentBarcodeSrc}" style="max-width: 80%; height: 50px;">
+                    <div class="qr-wrapper">
+                        <img src="${currentQrSrc}" style="width: 55px; height: 55px;">
+                    </div>
+                </div>
+                <table class="info-table">
+                    <tr>
+                        <td class="title-block">المرسل إليه</td>
+                        <td>${name}</td>
+                    </tr>
+                    <tr>
+                        <td class="title-block">العنوان</td>
+                        <td>${address}</td>
+                    </tr>
+                    <tr>
+                        <td class="title-block">رقم الجوال</td>
+                        <td style="font-weight:bold;">${phone}</td>
+                    </tr>
+                    <tr>
+                        <td class="title-block">نوع الدفع</td>
+                        <td style="font-weight:bold; color:red;">${Number(cod) === 0 ? "مدفوع مسبقاً" : "دفع عند الاستلام: " + cod + " ريال"}</td>
+                    </tr>
+                </table>`;
+
+            bulkArea.appendChild(page);
+            window.print();
+        }
+
+        async function printBulkArchive() {
+            if (shipmentsArchive.length === 0) {
+                return alert("الأرشيف فارغ!");
+            }
+            const bulkArea = document.getElementById('print-bulk-area');
+            bulkArea.innerHTML = '';
+
+            for (let idx = 0; idx < shipmentsArchive.length; idx++) {
+                const s = shipmentsArchive[idx];
+                
+                const tempImg = document.createElement('img');
+                JsBarcode(tempImg, s.track, { format: "CODE128", width: 2, height: 45, displayValue: true });
+                const barcodeSrc = tempImg.src;
+
+                let qrSrc = '';
+                try {
+                    qrSrc = await QRCode.toDataURL(s.track, { width: 55, margin: 1 });
+                } catch (err) {
+                    console.error(err);
+                }
+
+                const page = document.createElement('div');
+                page.className = 'waybill-container print-page';
+                page.innerHTML = `
+                    <div class="header">
+                        <div class="logo-area">${storeLogoData ? `<img src="${storeLogoData}" alt="شعار المتجر">` : 'اسم المتجر'}</div>
+                        <div style="text-align: left; font-size: 13px;">
+                            <strong>بوليصة شحن</strong><br>
+                            <span style="font-size: 11px;">${new Date().toLocaleDateString('ar-SA')}</span>
+                        </div>
+                    </div>
+                    <div class="barcode-section">
+                        <img src="${barcodeSrc}" style="max-width: 80%; height: 50px;">
+                        <div class="qr-wrapper">
+                            <img src="${qrSrc}" style="width: 55px; height: 55px;">
+                        </div>
+                    </div>
+                    <table class="info-table">
+                        <tr>
+                            <td class="title-block">المرسل إليه</td>
+                            <td>${s.name}</td>
+                        </tr>
+                        <tr>
+                            <td class="title-block">العنوان</td>
+                            <td>${s.address}</td>
+                        </tr>
+                        <tr>
+                            <td class="title-block">رقم الجوال</td>
+                            <td style="font-weight:bold;">${s.phone}</td>
+                        </tr>
+                        <tr>
+                            <td class="title-block">نوع الدفع</td>
+                            <td style="font-weight:bold; color:red;">${s.cod === 0 ? "مدفوع مسبقاً" : "دفع عند الاستلام: " + s.cod + " ريال"}</td>
+                        </tr>
+                    </table>`;
+                
+                bulkArea.appendChild(page);
+            }
+            
+            window.print();
+        }
+
+        function exportToCSV() {
+            if (shipmentsArchive.length === 0) {
+                return alert("الأرشيف فارغ!");
+            }
+            const headers = ["رقم التتبع", "اسم العميل", "العنوان", "رقم الجوال", "قيمة COD"];
+            const rows = shipmentsArchive.map(s => [
+                `"${s.track}"`,
+                `"${s.name.replace(/"/g, '""')}"`,
+                `"${s.address.replace(/"/g, '""')}"`,
+                `"${s.phone}"`,
+                `"${s.cod === 0 ? 'مدفوع' : s.cod + ' ريال'}"`
+            ]);
+            
+            const csvContent = "\ufeff" + [headers.join(","), ...rows.map(r => r.join(","))].join("\n");
+            const link = Object.assign(document.createElement('a'), {
+                href: URL.createObjectURL(new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })),
+                download: 'الأرشيف.csv'
+            });
+            link.click();
+        }
+    </script>
+</body>
+
+</html>
